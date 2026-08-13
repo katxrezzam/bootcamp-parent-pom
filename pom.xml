@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.4</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.bootcamp</groupId>
+    <artifactId>bootcamp-parent-pom</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+
+    <name>bootcamp-parent-pom</name>
+    <description>
+        Parent POM comun a todos los microservicios del sistema bancario (proyecto-bootcamp).
+        Centraliza versiones de Spring Boot / Spring Cloud, dependencias comunes y configuracion de
+        plugins (Surefire para tests unitarios, Failsafe para tests de integracion *IT.java).
+        Cada microservicio lo referencia como &lt;parent&gt; en su propio pom.xml.
+    </description>
+
+    <properties>
+        <!-- spring-boot-starter-parent deriva de esta unica propiedad maven.compiler.release
+             (y source/target) automaticamente; no hace falta declararlos aparte. -->
+        <java.version>21</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- Debe coincidir con la version de Spring Boot heredada del starter-parent de arriba -->
+        <spring-cloud.version>2023.0.3</spring-cloud.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- BOM de Spring Cloud: permite a los hijos pedir spring-cloud-starter-config,
+                 spring-cloud-starter-netflix-eureka-client, spring-cloud-starter-gateway, etc.
+                 sin fijar version (Fase 2/3). -->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <!-- Comun a todos los microservicios: se hereda directo, no hace falta redeclarar en cada hijo -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.projectreactor</groupId>
+            <artifactId>reactor-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <!-- Surefire (mvn test) ya trae por defecto el include **/*Test.java, no requiere
+                     configuracion extra aqui. Failsafe corre en la fase verify y toma **/*IT.java:
+                     asi "mvn test" nunca dispara los tests de integracion (Testcontainers, Mongo real)
+                     y "mvn verify" corre ambos. Los hijos solo necesitan declarar el plugin sin
+                     configuracion adicional para heredar estas executions. -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-failsafe-plugin</artifactId>
+                    <executions>
+                        <execution>
+                            <goals>
+                                <goal>integration-test</goal>
+                                <goal>verify</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+</project>
