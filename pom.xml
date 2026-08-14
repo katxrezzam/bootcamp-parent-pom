@@ -13,7 +13,7 @@
 
     <groupId>com.bootcamp</groupId>
     <artifactId>bootcamp-parent-pom</artifactId>
-    <version>2.0.0</version>
+    <version>2.1.0</version>
     <packaging>pom</packaging>
 
     <name>bootcamp-parent-pom</name>
@@ -85,6 +85,58 @@
                 </plugin>
             </plugins>
         </pluginManagement>
+
+        <plugins>
+            <!-- A diferencia de failsafe, JaCoCo y Checkstyle van aca (no en pluginManagement):
+                 se aplican automaticamente a los 6 servicios con solo actualizar la version del
+                 parent, sin que cada hijo tenga que declarar el plugin de nuevo. -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <executions>
+                    <!-- instrumenta el bytecode antes de correr los tests (fase initialize, default) -->
+                    <execution>
+                        <id>jacoco-prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <!-- genera el reporte HTML/XML en target/site/jacoco tras "mvn test" -->
+                    <execution>
+                        <id>jacoco-report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Checkstyle con el ruleset de Google (empaquetado con el plugin). Reporta en
+                 target/checkstyle-result.xml y por consola, pero NO bloquea el build todavia
+                 (failOnViolation=false): se agrega recien ahora sobre codigo ya escrito, hay que
+                 ver el volumen real de violaciones antes de decidir si debe ser bloqueante. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <configuration>
+                    <configLocation>google_checks.xml</configLocation>
+                    <consoleOutput>true</consoleOutput>
+                    <failsOnError>false</failsOnError>
+                    <failOnViolation>false</failOnViolation>
+                    <violationSeverity>warning</violationSeverity>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>checkstyle-check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
     </build>
 
 </project>
