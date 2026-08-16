@@ -13,7 +13,7 @@
 
     <groupId>com.bootcamp</groupId>
     <artifactId>bootcamp-parent-pom</artifactId>
-    <version>2.1.0</version>
+    <version>2.2.0</version>
     <packaging>pom</packaging>
 
     <name>bootcamp-parent-pom</name>
@@ -32,6 +32,11 @@
 
         <!-- Debe coincidir con la version de Spring Boot heredada del starter-parent de arriba -->
         <spring-cloud.version>2025.1.2</spring-cloud.version>
+
+        <!-- Contratos OpenAPI (D-nofuncional Parte I/III: "elaborar los contratos openapi de los
+             microservicios") - version verificada contra Maven Central con soporte real de
+             Spring Boot 4/Spring Framework 7, no asumida. -->
+        <springdoc-openapi.version>3.1.0</springdoc-openapi.version>
     </properties>
 
     <dependencyManagement>
@@ -45,6 +50,14 @@
                 <version>${spring-cloud.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+            <!-- Solo gestiona la version - cada microservicio con REST propio la pide sin
+                 version (ver bloque "Funcionalidades del sistema" del enunciado); config-server/
+                 eureka-server/api-gateway no la necesitan, no tienen API de negocio propia. -->
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
+                <version>${springdoc-openapi.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
